@@ -17,7 +17,7 @@ const FAQ_DATA = [
   },
   {
     q: 'Is buying the Pro version worth it?',
-    a: 'Absolutely! You get UNLIMITED Week plan generations! UNLIMITED Recipe Swaps! and AUTOMATED Shopping Cart to instantly know which ingredients you should buy next! It gives you all those features for just 5$/month! All the features you need for your journey!'
+    a: 'Absolutely! You get 50 Plan Generations a Month! UNLIMITED Recipe Swaps! and AUTOMATED Shopping Cart to instantly know which ingredients you should buy next! It gives you all those features for just 5$/month! All the features you need for your journey!'
   }
 ];
 
@@ -527,7 +527,7 @@ export default function LandingPage() {
         <div className="lp-section-inner" style={{ maxWidth: '960px' }}>
           <p className="lp-section-eyebrow reveal-init">Membership Plans</p>
           <h2 className="lp-section-title reveal-init reveal-heading">Choose Your PrepBite Plan</h2>
-          <p className="lp-section-sub reveal-init">Unlock unlimited meal planning, smart recipe swaps, and auto grocery sync.</p>
+          <p className="lp-section-sub reveal-init">Unlock 50 monthly meal plan generations, smart recipe swaps, and auto grocery sync.</p>
 
           <style>{`
             @keyframes pbGlint {
@@ -567,7 +567,7 @@ export default function LandingPage() {
                 <div className="lp-price-badge">👑 YOUR PLAN</div>
                 <h3 className="lp-price-name lp-gradient-text">Pro Member</h3>
                 <ul className="lp-price-features" style={{ textAlign: 'left' }}>
-                  <li><span className="lp-check">✓</span> Unlimited meal plan generations</li>
+                  <li><span className="lp-check">✓</span> 50 Plan Generations a Month</li>
                   <li><span className="lp-check">✓</span> Unlimited smart recipe swapping</li>
                   <li><span className="lp-check">✓</span> Auto-add missing ingredients</li>
                   <li><span className="lp-check">✓</span> Priority support</li>
@@ -629,7 +629,7 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1rem 0', display: 'flex', flexDirection: 'column', gap: '0.6rem', flexGrow: 1, fontSize: '0.83rem', color: '#ccc' }}>
-                    <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#00E676' }}>✓</span> Unlimited generations</li>
+                    <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#00E676' }}>✓</span> 50 Plan Generations a Month</li>
                     <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#00E676' }}>✓</span> Unlimited recipe swaps</li>
                     <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#00E676' }}>✓</span> Auto missing ingredients</li>
                   </ul>
@@ -691,7 +691,7 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1rem 0', display: 'flex', flexDirection: 'column', gap: '0.6rem', flexGrow: 1, fontSize: '0.83rem', color: '#ccc' }}>
-                    <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#FFD700' }}>✓</span> Unlimited generations</li>
+                    <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#FFD700' }}>✓</span> 50 Plan Generations a Month</li>
                     <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#FFD700' }}>✓</span> Unlimited recipe swaps</li>
                     <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#FFD700' }}>✓</span> Auto missing ingredients</li>
                     <li style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}><span style={{ color: '#FFD700' }}>✓</span> 35% weekly savings</li>

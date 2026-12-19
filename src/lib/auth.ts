@@ -36,7 +36,10 @@ async function hashPassword(password: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// ── Registered Accounts Registry ──
+// ── Registered Accounts Registry & 14-Day Reverse Trial ──
+
+export const TRIAL_DAYS = 14;
+export const TRIAL_DURATION_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
 
 export interface RegisteredAccount {
   email: string;
@@ -44,6 +47,9 @@ export interface RegisteredAccount {
   hasCompletedOnboarding: boolean;
   hasSeenTutorial: boolean;
   questionAnswers?: Record<string, any>;
+  trialStartDate?: number;
+  trialExpiresAt?: number;
+  hasSeenGracefulDowngradeModal?: boolean;
 }
 
 export function getRegistry(): RegisteredAccount[] {
@@ -64,10 +70,24 @@ export function findAccount(email: string): RegisteredAccount | undefined {
 export function markOnboardingComplete(email: string) {
   const accounts = getRegistry();
   const existing = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+  const now = Date.now();
   if (existing) {
     existing.hasCompletedOnboarding = true;
+    if (!existing.trialStartDate) {
+      existing.trialStartDate = now;
+      existing.trialExpiresAt = now + TRIAL_DURATION_MS;
+      existing.hasSeenGracefulDowngradeModal = false;
+    }
   } else {
-    accounts.push({ email: email.toLowerCase(), tier: 'free', hasCompletedOnboarding: true, hasSeenTutorial: false });
+    accounts.push({
+      email: email.toLowerCase(),
+      tier: 'free',
+      hasCompletedOnboarding: true,
+      hasSeenTutorial: false,
+      trialStartDate: now,
+      trialExpiresAt: now + TRIAL_DURATION_MS,
+      hasSeenGracefulDowngradeModal: false,
+    });
   }
   saveRegistry(accounts);
 }
@@ -79,6 +99,18 @@ export function markTutorialSeen(email: string) {
     existing.hasSeenTutorial = true;
     saveRegistry(accounts);
   }
+}
+
+export function markGracefulDowngradeSeen(email: string) {
+  const accounts = getRegistry();
+  const existing = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+  if (existing) {
+    existing.hasSeenGracefulDowngradeModal = true;
+    saveRegistry(accounts);
+  }
+  try {
+    localStorage.setItem('prepbite_downgrade_modal_seen', 'true');
+  } catch {}
 }
 
 // ── User Storage ──

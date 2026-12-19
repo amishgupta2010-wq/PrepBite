@@ -9,7 +9,7 @@ import { getSession, logoutUser } from '../../lib/auth';
 import Tutorial from '../components/Tutorial';
 import UpgradeModal from '../components/UpgradeModal';
 import { isBetaTester } from '../../lib/betaTester';
-import { checkAndActivatePro } from '../../lib/proUsers';
+import { checkAndActivatePro, getTrialStatus, markGracefulDowngradeSeen } from '../../lib/proUsers';
 import { useTheme } from '../components/ThemeProvider';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +31,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [editValue, setEditValue] = useState<string>('');
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [isPro, setIsPro] = useState(false);
+  const [isTrial, setIsTrial] = useState(false);
+  const [trialDaysLeft, setTrialDaysLeft] = useState(14);
+  const [showGracefulDowngrade, setShowGracefulDowngrade] = useState(false);
 
   const [mealStreak, setMealStreak] = useState(0);
   const [exerciseStreak, setExerciseStreak] = useState(0);
@@ -82,8 +85,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     setUserData(ob);
     setCookDays(ob?.cookDays ?? null);
-    const userHasPro = checkAndActivatePro(userEmail);
-    setIsPro(userHasPro);
+    
+    // Reverse Trial & Pro Access verification
+    const trialStatus = getTrialStatus(userEmail);
+    setIsPro(trialStatus.isPro);
+    setIsTrial(trialStatus.isTrial);
+    setTrialDaysLeft(trialStatus.daysRemaining);
+
+    // If 14-day trial expired and user hasn't seen the Graceful Downgrade Modal yet
+    if (trialStatus.needsGracefulDowngradeModal) {
+      setShowGracefulDowngrade(true);
+    }
 
     // Calculate Streaks
     try {
@@ -329,14 +341,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 {/* Switch to Pro / Pro Badge */}
                 <div style={{ padding: '0.75rem 0', marginBottom: '1.5rem' }}>
                   {isPro ? (
-                    <div style={{
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                      padding: '0.6rem 1rem', borderRadius: '10px',
-                      background: 'rgba(255,215,0,0.08)', border: '1px solid rgba(255,215,0,0.3)',
-                      color: '#FFD700', fontWeight: 600, fontSize: '0.9rem',
-                    }}>
-                      👑 Pro Member ✓
-                    </div>
+                    isTrial ? (
+                      <div
+                        onClick={() => { setShowSettings(false); setShowUpgrade(true); }}
+                        style={{
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem',
+                          padding: '0.65rem 1rem', borderRadius: '10px',
+                          background: 'rgba(0, 230, 118, 0.12)', border: '1.5px solid rgba(0, 230, 118, 0.5)',
+                          color: '#00E676', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer',
+                          boxShadow: '0 0 16px rgba(0, 230, 118, 0.15)',
+                        }}
+                      >
+                        <span>✨</span> VIP Trial ({trialDaysLeft}d left) • Upgrade →
+                      </div>
+                    ) : (
+                      <div style={{
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+                        padding: '0.6rem 1rem', borderRadius: '10px',
+                        background: 'rgba(255,215,0,0.08)', border: '1px solid rgba(255,215,0,0.3)',
+                        color: '#FFD700', fontWeight: 600, fontSize: '0.9rem',
+                      }}>
+                        👑 Pro Member ✓
+                      </div>
+                    )
                   ) : (
                     <button
                       onClick={() => { setShowSettings(false); setShowUpgrade(true); }}
@@ -586,6 +613,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <Tutorial />
       {showUpgrade && <UpgradeModal onClose={() => setShowUpgrade(false)} />}
+      {showGracefulDowngrade && (
+        <UpgradeModal
+          isGracefulDowngrade={true}
+          onClose={() => {
+            setShowGracefulDowngrade(false);
+            const userEmail = customSession?.email || (session?.user as any)?.email;
+            if (userEmail) markGracefulDowngradeSeen(userEmail);
+          }}
+          onContinueFree={() => {
+            setShowGracefulDowngrade(false);
+            const userEmail = customSession?.email || (session?.user as any)?.email;
+            if (userEmail) markGracefulDowngradeSeen(userEmail);
+          }}
+        />
+      )}
     </>
   );
 }

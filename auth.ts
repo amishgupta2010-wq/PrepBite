@@ -4,6 +4,26 @@ if (process.env.NODE_ENV === 'development') {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 }
 
+// Prevent a leftover localhost NEXTAUTH_URL / AUTH_URL from breaking production OAuth
+if (process.env.NODE_ENV === 'production') {
+  const isLocal = (val?: string) =>
+    !!val && (val.includes('localhost') || val.includes('127.0.0.1'));
+  const deployOrigin =
+    (process.env.URL && !isLocal(process.env.URL) ? process.env.URL : undefined) ||
+    (process.env.NEXT_PUBLIC_SITE_URL && !isLocal(process.env.NEXT_PUBLIC_SITE_URL)
+      ? process.env.NEXT_PUBLIC_SITE_URL
+      : undefined);
+
+  if (isLocal(process.env.NEXTAUTH_URL)) {
+    if (deployOrigin) process.env.NEXTAUTH_URL = deployOrigin;
+    else delete process.env.NEXTAUTH_URL;
+  }
+  if (isLocal(process.env.AUTH_URL)) {
+    if (deployOrigin) process.env.AUTH_URL = deployOrigin;
+    else delete process.env.AUTH_URL;
+  }
+}
+
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 
@@ -60,4 +80,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   trustHost: true,
+  debug: process.env.NODE_ENV === 'development',
 });

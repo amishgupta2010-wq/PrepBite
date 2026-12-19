@@ -52,8 +52,18 @@ export default function AuthCallbackPage() {
       const existingAccount = findAccount(email);
 
       if (!existingAccount) {
+        const now = Date.now();
+        const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
         const currentRegistry = getRegistry();
-        currentRegistry.push({ email, hasCompletedOnboarding: false, hasSeenTutorial: false, tier: 'free' });
+        currentRegistry.push({
+          email,
+          hasCompletedOnboarding: false,
+          hasSeenTutorial: false,
+          tier: 'free',
+          trialStartDate: now,
+          trialExpiresAt: now + TRIAL_DURATION_MS,
+          hasSeenGracefulDowngradeModal: false,
+        });
         saveRegistry(currentRegistry);
       }
 

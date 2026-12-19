@@ -87,7 +87,7 @@ export default function RecipesPage() {
 
   const fetchRecipes = useCallback(async (signal?: AbortSignal, isFilterUpdate: boolean = false) => {
     if (!isPro && !isFilterUpdate && getGenCount() >= FREE_LIMIT) {
-      setUpgradeReason('You have reached your limit of 3 free meal plan generations this month. Upgrade to Pro for unlimited meal plan generations!');
+      setUpgradeReason('You have reached your limit of 3 free meal plan generations this month. Upgrade to Pro for 50 plan generations a month!');
       setShowUpgrade(true);
       setLoading(false);
       return;
@@ -286,7 +286,7 @@ export default function RecipesPage() {
         <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔒</div>
         <p className="heading-md" style={{ marginBottom: '0.5rem' }}>Monthly Limit Reached</p>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', maxWidth: '360px', margin: '0 auto 1.5rem' }}>
-          You've used all {FREE_LIMIT} free meal plan generations this month. Upgrade to Pro for unlimited access.
+          You've used all {FREE_LIMIT} free meal plan generations this month. Upgrade to Pro for 50 plan generations a month.
         </p>
         <button
           onClick={() => setShowUpgrade(true)}

@@ -5,9 +5,16 @@ import { useState, useEffect } from 'react';
 interface UpgradeModalProps {
   onClose: () => void;
   defaultPlan?: 'monthly' | 'annual' | 'lifetime';
+  isGracefulDowngrade?: boolean;
+  onContinueFree?: () => void;
 }
 
-export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: UpgradeModalProps) {
+export default function UpgradeModal({
+  onClose,
+  defaultPlan = 'annual',
+  isGracefulDowngrade = false,
+  onContinueFree,
+}: UpgradeModalProps) {
   const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'annual' | 'lifetime'>(defaultPlan);
   const [loading, setLoading] = useState(false);
   const [spotsRemaining, setSpotsRemaining] = useState<number>(25);
@@ -16,7 +23,6 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
   // Fetch live lifetime spots
   useEffect(() => {
     let isMounted = true;
-    // Check localStorage cache first
     try {
       const cached = localStorage.getItem('prepbite_lifetime_spots_remaining');
       if (cached !== null) {
@@ -85,18 +91,23 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
       background: 'linear-gradient(135deg, #00E676, #10B981)',
       color: '#0A0A0A',
       shadow: '0 6px 25px rgba(0, 230, 118, 0.4)',
+      price: '$5',
     },
     annual: {
       background: 'linear-gradient(135deg, #FFD700, #FFA500)',
       color: '#0A0A0A',
       shadow: '0 6px 25px rgba(255, 215, 0, 0.4)',
+      price: '$39',
     },
     lifetime: {
       background: 'linear-gradient(135deg, #00E5FF, #0284C7)',
       color: '#0A0A0A',
       shadow: '0 6px 25px rgba(0, 229, 255, 0.4)',
+      price: '$99',
     },
   }[selectedPlan];
+
+  const primaryButtonLabel = `Continue to Checkout (${buttonStyle.price})`;
 
   return (
     <div
@@ -152,6 +163,15 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
             .pb-upgrade-grid {
               grid-template-columns: 1fr !important;
             }
+            .pb-card-monthly {
+              order: 1 !important;
+            }
+            .pb-card-annual {
+              order: 2 !important;
+            }
+            .pb-card-lifetime {
+              order: 3 !important;
+            }
           }
         `}</style>
 
@@ -176,19 +196,53 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
         </button>
 
         {/* Modal Header */}
-        <div style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-          <h2 style={{
-            fontFamily: 'Outfit, sans-serif',
-            fontSize: '1.75rem', fontWeight: 800,
-            marginBottom: '0.4rem',
-            color: 'var(--text-primary, #FAFAFA)',
-          }}>
-            Choose Your PrepBite Plan
-          </h2>
-          <p style={{ color: 'var(--text-secondary, #999)', fontSize: '0.92rem', margin: 0 }}>
-            Unlock unlimited meal planning, instant recipe swapping, and automated groceries.
-          </p>
-        </div>
+        {isGracefulDowngrade ? (
+          <div style={{ textAlign: 'center', marginBottom: '1.6rem' }}>
+            <h2 style={{
+              fontFamily: 'Outfit, sans-serif',
+              fontSize: '1.65rem', fontWeight: 800,
+              marginBottom: '0.85rem',
+              color: 'var(--text-primary, #FAFAFA)',
+              lineHeight: 1.3,
+            }}>
+              🧑‍🍳 Your 14-day Pro access has wrapped up!
+            </h2>
+            <div style={{
+              color: 'var(--text-secondary, #bbb)',
+              fontSize: '0.92rem',
+              lineHeight: 1.55,
+              maxWidth: '680px',
+              margin: '0 auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.75rem',
+            }}>
+              <p style={{ margin: 0 }}>
+                We hope PrepBite saved you some serious time (and money) over the last two weeks. Your account has been safely transitioned to our Free tier. You still have full access to your saved recipes and 3 new meal plan generations every month.
+              </p>
+              <p style={{ margin: 0, fontWeight: 700, color: 'var(--accent, #00E676)' }}>
+                Missing the Automated Grocery List and Infinite Recipe Swaps?
+              </p>
+              <p style={{ margin: 0, fontStyle: 'italic', color: '#888' }}>
+                You can unlock unlimited meal planning for less than the cost of a bell pepper.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
+            <h2 style={{
+              fontFamily: 'Outfit, sans-serif',
+              fontSize: '1.75rem', fontWeight: 800,
+              marginBottom: '0.4rem',
+              color: 'var(--text-primary, #FAFAFA)',
+            }}>
+              Choose Your PrepBite Plan
+            </h2>
+            <p style={{ color: 'var(--text-secondary, #999)', fontSize: '0.92rem', margin: 0 }}>
+              Unlock 50 plan generations a month, instant recipe swapping, and automated groceries.
+            </p>
+          </div>
+        )}
 
         {/* 3 Plans Grid (No Free Tier) */}
         <div className="pb-upgrade-grid" style={{
@@ -201,6 +255,7 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
           {/* ── 1. MONTHLY PLAN (Green) ── */}
           <div
             onClick={() => setSelectedPlan('monthly')}
+            className="pb-card-monthly"
             style={{
               position: 'relative',
               background: selectedPlan === 'monthly'
@@ -258,7 +313,7 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
               flexGrow: 1, fontSize: '0.8rem', color: '#ccc',
             }}>
               <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
-                <span style={{ color: '#00E676' }}>✓</span> Unlimited generations
+                <span style={{ color: '#00E676' }}>✓</span> 50 Plan Generations a Month
               </li>
               <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                 <span style={{ color: '#00E676' }}>✓</span> Unlimited recipe swaps
@@ -269,10 +324,10 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
             </ul>
           </div>
 
-          {/* ── 2. ANNUAL PLAN (Gold with Crown & Glint, Pre-selected, "Most popular") ── */}
+          {/* ── 2. ANNUAL PLAN (Gold with Crown & Glint, Pre-selected, "Most popular", Centered in Mobile Stack) ── */}
           <div
             onClick={() => setSelectedPlan('annual')}
-            className="pb-glint-gold"
+            className="pb-glint-gold pb-card-annual"
             style={{
               position: 'relative',
               background: selectedPlan === 'annual'
@@ -348,7 +403,7 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
               flexGrow: 1, fontSize: '0.8rem', color: '#ccc',
             }}>
               <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
-                <span style={{ color: '#FFD700' }}>✓</span> Unlimited generations
+                <span style={{ color: '#FFD700' }}>✓</span> 50 Plan Generations a Month
               </li>
               <li style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                 <span style={{ color: '#FFD700' }}>✓</span> Unlimited recipe swaps
@@ -367,7 +422,7 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
             onClick={() => {
               if (!isSoldOut) setSelectedPlan('lifetime');
             }}
-            className={!isSoldOut ? 'pb-glint-blue' : ''}
+            className={`${!isSoldOut ? 'pb-glint-blue ' : ''}pb-card-lifetime`}
             style={{
               position: 'relative',
               background: isSoldOut
@@ -516,7 +571,7 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
 
         </div>
 
-        {/* ── Single "Continue" Button ── */}
+        {/* ── Primary "Continue to Checkout" Button ── */}
         <button
           onClick={handleContinue}
           disabled={loading || (selectedPlan === 'lifetime' && isSoldOut)}
@@ -545,11 +600,38 @@ export default function UpgradeModal({ onClose, defaultPlan = 'annual' }: Upgrad
             'Redirecting to checkout...'
           ) : (
             <>
-              Continue
+              {primaryButtonLabel}
               <span style={{ fontSize: '1.2rem', transition: 'transform 0.15s' }}>→</span>
             </>
           )}
         </button>
+
+        {/* ── Secondary Button (Ghost/Text-only underneath for Graceful Downgrade) ── */}
+        {isGracefulDowngrade && (
+          <button
+            onClick={onContinueFree || onClose}
+            style={{
+              width: '100%',
+              marginTop: '0.85rem',
+              padding: '0.5rem',
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--text-secondary, #999)',
+              fontFamily: 'Outfit, sans-serif',
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px',
+              textAlign: 'center',
+            }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#FAFAFA'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary, #999)'; }}
+          >
+            Continue to my Free account
+          </button>
+        )}
       </div>
     </div>
   );

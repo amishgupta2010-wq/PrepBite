@@ -44,9 +44,22 @@ export async function POST(req: NextRequest) {
     }
 
     // Determine base URL for return_url (works on localhost and Netlify)
+    const isLocal = (val?: string | null) =>
+      !!val && (val.includes('localhost') || val.includes('127.0.0.1'));
+    const rawHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+    const host = rawHost?.split(',')[0].trim();
+    const rawProto = req.headers.get('x-forwarded-proto') || 'https';
+    const proto = rawProto.split(',')[0].trim();
+    const requestOrigin = host && !isLocal(host) ? `${proto}://${host}` : undefined;
+
     const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      process.env.NEXTAUTH_URL ||
+      requestOrigin ||
+      (process.env.NODE_ENV === 'production' && isLocal(process.env.NEXT_PUBLIC_SITE_URL)
+        ? undefined
+        : process.env.NEXT_PUBLIC_SITE_URL) ||
+      (process.env.NODE_ENV === 'production' && isLocal(process.env.NEXTAUTH_URL)
+        ? undefined
+        : process.env.NEXTAUTH_URL) ||
       'https://prepbite.netlify.app';
 
     const client = new DodoPayments({
